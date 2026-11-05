@@ -1,4 +1,4 @@
-package master.fss.Caculatrice_Service.service;
+package master.fss.Caculatrice_Service.web;
 
 import master.fss.Caculatrice_Service.metier.Calculatrice;
 import master.fss.Caculatrice_Service.model.Resultat;
