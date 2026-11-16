@@ -15,8 +15,8 @@ import java.io.Serializable;
 public class Resultat {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-
-
+    //added id
+    private long id;
     private double operande1;
     private double operande2;
     private String operation;
