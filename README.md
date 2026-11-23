@@ -30,6 +30,11 @@ CalculStatistique-Service
 Gateway-Service
 
 # BUILD
+
+mvnw.cmd clean install
+mvnw.cmd spring-boot:run
+
+
     mvn clean package
  Chaque étudiant construire le fichier JAR pour chaque microservice
 des fichiers JAR seront créer
