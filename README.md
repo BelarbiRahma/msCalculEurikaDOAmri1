@@ -55,3 +55,32 @@ des fichiers JAR seront créer
         http://localhost:8083/api/stats/moyenne?a=10&b=20
     Gateway-Service
         http://localhost:8181/calculatrice-service/api/calcul/somme?a=10&b=20
+
+# RELEASE
+Chaque microservice doit contenir :
+
+Le fichier JAR généré précédemment sera utilisé pour conteneuriser et déployer l'application à l'aide de Docker.
+Créer un Dockerfile pour chaque microservice au même niveau que le pom.xml
+
+
+   ## Lancer avec utilisation de conteneur
+    Remarque :il faut activer docker   
+   
+   Il faut buileder les images, il faut utiliser Dockerfile
+
+#### Exemple Dockerfile
+    FROM eclipse-temurin:17-jdk
+    WORKDIR /app
+    COPY target/*.jar app.jar
+    EXPOSE 8080
+    ENTRYPOINT ["java","-jar","app.jar"]
+
+#### Construction de l'image Docker
+       docker build -t calculatrice-service .
+
+Par la suite ce build sera déclaré dans Docker Compose
+       calculstatistique-service:
+          build: ./CalculStatistique-Service
+       
+#### Vérification de l'image
+    docker images
