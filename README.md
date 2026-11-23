@@ -127,7 +127,6 @@ construire une image exécutable.
 ### docker-compose.yml
 Le fichier docker-compose.yml est unique et placé à la racine.
 ## Exemple docker-compose.yml
--------------------------------------------- 
 services:
 
   mysql:
