@@ -199,6 +199,98 @@ docker compose up -d
     
 les conteneurs seront réellement lancés.
 
+# PIPLINE CI/CD
+
+# GitHub Actions permet d'automatiser les étapes précédentes : Build, Test, Release
+compile les 4 projets ;
+construit les images Docker ;
+lance les conteneurs ;
+affiche les logs d'Eureka ;
+arrête les conteneurs.
+
+Depuis la racine du projet :
+
+
+mkdir .github\workflows
+Puis créez le fichier :
+ .github\workflows\ci.yml
+
+ git remote -v
+Sinon
+git remote set-url origin https://github.com/Zayanifss/msCalculEurikaDOA.git
+
+Récupérer le token profil / SettingsDeveloper Settings / token classic / generete / New personal access token (classic /repo
+git branch
+
+git pull origin main --allow-unrelated-histories
+
+git status
+
+
+git add .
+git commit -m "Ajout GitHub Actions CI"
+git push
+
+Ouvrez le dépôt msCalculEurikaDOA-CI
+Cliquez sur Actions
+
+## Remarque
+À partir du pipeline DevOps
+
+Dans GitHub Actions, GitLab CI ou Jenkins, le pipeline peut générer automatiquement :
+
+la version du JAR
+l'image Docker créée
+les commandes de déploiement
+les rapports de tests
+
+et publier ces informations sous forme d'artefacts ou de pages web.
+
+mvn test
+→ docker build
+→ docker push
+→ docker compose up
+
+
+
+
+ci.yaml
+name: Docker Compose CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  docker-compose-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start containers
+        run: docker compose up -d
+
+      - name: Wait containers
+        run: sleep 60
+
+      - name: Display running containers
+        run: docker ps
+
+      - name: Show logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
+
 
 
 
