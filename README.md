@@ -74,12 +74,22 @@ Créer un Dockerfile pour chaque microservice au même niveau que le pom.xml
     COPY target/*.jar app.jar
     ENTRYPOINT ["java","-jar","app.jar"]
 
-#### Construction de l'image Docker
-       docker build -t calculatrice-service .
+#### N.B
+    on peut ajoute MVN dans Dockerfile
 
-Par la suite ce build sera déclaré dans Docker Compose
-       calculstatistique-service:
-          build: ./CalculStatistique-Service
+#### Construction de l'image Docker
+       cd Eureka-Service
+       docker build -t eureka-Service .
        
+    docker build	Demande à Docker de construire une image à partir d'un Dockerfile.
+    -t	(tag) permet de donner un nom à l'image créée.
+    calculatrice-service	Nom attribué à l'image Docker.
+    .	Contexte de construction : le répertoire courant où Docker va chercher le Dockerfile et les fichiers nécessaires.
+    
+#### N.B
+    Par la suite ce build sera déclaré dans Docker Compose
+       calculatrice-service :
+          build: ./Calculatrice-service 
+ À partir du dossier où se trouve docker-compose.yml, va dans le sous-dossier Calculatrice-service et utilise le Dockerfile qui s'y trouve.
 #### Vérification de l'image
     docker images
