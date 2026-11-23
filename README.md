@@ -34,7 +34,7 @@ Gateway-Service
  Chaque étudiant construire le fichier JAR pour chaque microservice
 des fichiers JAR seront créer
 #### Par exemple : 
-    Calculatrice-Service-0.0.1-SNAPSHOT.jar
+    java -jar target/Calculatrice-Service-0.0.1-SNAPSHOT.jar
     
 # TEST
    ## Lancer sans utilisation de conteneur
