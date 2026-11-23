@@ -29,19 +29,26 @@ Calculatrice-Service
 CalculStatistique-Service
 Gateway-Service
 
-# BUILD
+# CI (Continuous Integration)
+Compilation du code.
+Exécution des tests unitaires.
+Génération du fichier JAR.
 
-mvnw.cmd clean install
-mvnw.cmd spring-boot:run
-
+## BUILD
 
     mvn clean package
+    
  Chaque étudiant construire le fichier JAR pour chaque microservice
 des fichiers JAR seront créer
 #### Par exemple : 
+
     java -jar target/Calculatrice-Service-0.0.1-SNAPSHOT.jar
+
+    En cas ou MVN n'est pas installe
+    mvnw.cmd clean install
+    mvnw.cmd spring-boot:run
     
-# TEST
+## TEST
    ## Lancer sans utilisation de conteneur
       Eureka-Service
         http://localhost:8761
@@ -56,17 +63,32 @@ des fichiers JAR seront créer
     Gateway-Service
         http://localhost:8181/calculatrice-service/api/calcul/somme?a=10&b=20
 
-# RELEASE
-Chaque microservice doit contenir :
+## N.B : CI (Continuous Integration) au niveau du workflow action
+dans YAML
+- name: Build
+run: mvn clean package
+
+# CD (Continuous Delivery)
+Utilisation du Dockerfile pour construire l'image Docker.
+Publication de l'image dans Docker Hub.
+Utilisation de Docker Compose pour orchestrer les microservices et réaliser les tests d'intégration.
+
+## RELEASE
+Pour le préparation au déploiement, chaque microservice doit contenir :
 
 Le fichier JAR généré précédemment sera utilisé pour conteneuriser et déployer l'application à l'aide de Docker.
+
 Créer un Dockerfile pour chaque microservice au même niveau que le pom.xml
 
 
    ## Lancer avec utilisation de conteneur
     Remarque :il faut activer docker   
    
-   Il faut buileder les images, il faut utiliser Dockerfile
+   Il faut buileder les images, il faut utiliser Dockerfile qui sert à :
+
+définir l'environnement d'exécution ;
+empaqueter le JAR dans une image Docker ;
+construire une image exécutable.
 
 #### Exemple Dockerfile
     FROM eclipse-temurin:17-jdk
@@ -75,7 +97,7 @@ Créer un Dockerfile pour chaque microservice au même niveau que le pom.xml
     ENTRYPOINT ["java","-jar","app.jar"]
 
 #### N.B
-    on peut ajoute MVN dans Dockerfile
+    on peut ajouter MVN dans Dockerfile, sinon on le specifie dans la partie CI
 
 #### Construction de l'image Docker
        cd Eureka-Service
@@ -88,8 +110,101 @@ Créer un Dockerfile pour chaque microservice au même niveau que le pom.xml
     
 #### N.B
     Par la suite ce build sera déclaré dans Docker Compose
-       calculatrice-service :
-          build: ./Calculatrice-service 
- À partir du dossier où se trouve docker-compose.yml, va dans le sous-dossier Calculatrice-service et utilise le Dockerfile qui s'y trouve.
+       eureka-Service :
+          build: ./Eureka-Service
+ À partir du dossier où se trouve docker-compose.yml, va dans le sous-dossier Eureka-Service et utilise le Dockerfile qui s'y trouve.
 #### Vérification de l'image
     docker images
+
+ ####  Eureka-Service
+     docker run -d -p 8761:8761 eureka-service
+     crée un conteneur à partir de cette image.
+     http://localhost:8761
+
+#### N.B
+ Meme principe pour les autres microservices, il faut buileder leurs images,
+
+### docker-compose.yml
+Le fichier docker-compose.yml est unique et placé à la racine.
+## Exemple docker-compose.yml
+-------------------------------------------- 
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: calculdb1
+    networks:
+      - micro-net
+
+  eureka-server:
+    build: ./Eureka-Service
+    image: eureka-service
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - micro-net
+
+  calculatrice-service:
+    build: ./Caculatrice-Service
+    image: calculatrice-service
+    container_name: calculatrice-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - mysql
+      - eureka-server
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/calculdb1?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    networks:
+      - micro-net
+
+  calculstatistique-service:
+    build: ./CalculStatistique-Service
+    image: calculstatistique-service
+    container_name: calculstatistique-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - eureka-server
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    networks:
+      - micro-net
+
+  gateway-service:
+    build: ./Gateway-Service
+    image: gateway-service
+    container_name: gateway-service
+    ports:
+      - "8181:8181"
+    depends_on:
+      - eureka-server
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    networks:
+      - micro-net
+
+networks:
+  micro-net:
+    driver: bridge
+--------------------------------------------    
+docker compose up -d
+    
+les conteneurs seront réellement lancés.
+
+
+
+
+
+     
+# CD (Continuous Deployment)
+     
