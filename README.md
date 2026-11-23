@@ -255,41 +255,43 @@ mvn test
 
 
 ci.yaml
-name: Docker Compose CI
 
-on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
 
-jobs:
-  docker-compose-test:
-    runs-on: ubuntu-latest
+    name: Docker Compose CI
 
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
+    on:
+      push:
+        branches: [ "main" ]
+      pull_request:
+        branches: [ "main" ]
 
-      - name: Build Docker images
-        run: docker compose build
+    jobs:
+      docker-compose-test:
+        runs-on: ubuntu-latest
 
-      - name: Start containers
-        run: docker compose up -d
+        steps:
+          - name: Checkout source code
+            uses: actions/checkout@v4
 
-      - name: Wait containers
-        run: sleep 60
+          - name: Build Docker images
+            run: docker compose build
 
-      - name: Display running containers
-        run: docker ps
+          - name: Start containers
+            run: docker compose up -d
 
-      - name: Show logs
-        if: always()
-        run: docker compose logs
+          - name: Wait containers
+            run: sleep 60
 
-      - name: Stop containers
-        if: always()
-        run: docker compose down
+          - name: Display running containers
+            run: docker ps
+
+          - name: Show logs
+            if: always()
+            run: docker compose logs
+
+          - name: Stop containers
+            if: always()
+            run: docker compose down
 
 
 
