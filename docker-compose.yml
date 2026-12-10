@@ -1,0 +1,73 @@
+﻿services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-calcul
+    environment:
+      MYSQL_ROOT_PASSWORD: MonMdp123!
+      MYSQL_DATABASE: calculdb1
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_calcul_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pMonMdp123!"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  eureka-service:
+    build: ./Eureka-Service
+    container_name: eureka-service
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_CLIENT_REGISTER_WITH_EUREKA: "false"
+      EUREKA_CLIENT_FETCH_REGISTRY: "false"
+      EUREKA_INSTANCE_HOSTNAME: eureka-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+
+  calculatrice-service:
+    build: ./Caculatrice-Service
+    container_name: calculatrice-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-service:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/calculdb1?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: MonMdp123!
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+  calculstatistique-service:
+    build: ./CalculStatistique-Service
+    container_name: calculstatistique-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      eureka-service:
+        condition: service_started
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+  gateway-service:
+    build: ./Gateway-Service
+    container_name: gateway-service
+    ports:
+      - "8181:8181"
+    depends_on:
+      eureka-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: "8181"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+volumes:
+  mysql_calcul_data:
+

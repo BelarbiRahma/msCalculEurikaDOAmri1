@@ -4,7 +4,6 @@ server:
 spring:
   application:
     name: Gateway-Service
-
   cloud:
     gateway:
       server:
@@ -13,3 +12,25 @@ spring:
             locator:
               enabled: true
               lower-case-service-id: true
+          routes:
+            - id: calculatrice-service
+              uri: lb://CALCULATRICE-SERVICE
+              predicates:
+                - Path=/calculatrice-service/**
+              filters:
+                - StripPrefix=1
+            - id: calculstatistique-service
+              uri: lb://CALCULSTATISTIQUE-SERVICE
+              predicates:
+                - Path=/calculstatistique-service/**
+              filters:
+                - StripPrefix=1
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
